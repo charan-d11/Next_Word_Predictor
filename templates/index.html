@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Next Word — A Deduction Engine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --paper: #ece6d8;
+    --paper-dark: #ddd3ba;
+    --ink: #2b2622;
+    --ink-soft: #5c5348;
+    --brass: #8a6d3b;
+    --brass-light: #b3925c;
+    --rule: #c9bc9e;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.25), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px);
+    color: var(--ink);
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .case-file {
+    width: 100%;
+    max-width: 640px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: 0 2px 0 var(--rule), 0 20px 40px rgba(43,38,34,0.15);
+    padding: 44px 48px 40px;
+    position: relative;
+  }
+
+  .case-file::before {
+    content: "";
+    position: absolute;
+    top: 14px; left: 14px; right: 14px; bottom: 14px;
+    border: 1px solid var(--rule);
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin: 0 0 6px;
+  }
+
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    font-size: 30px;
+    margin: 0 0 4px;
+    letter-spacing: 0.01em;
+  }
+
+  .subhead {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 30px;
+    font-style: italic;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px dashed var(--rule);
+    margin: 0 0 28px;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+
+  #inputText {
+    width: 100%;
+    min-height: 90px;
+    resize: vertical;
+    background: var(--paper-dark);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--brass);
+    padding: 14px 16px;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    outline: none;
+  }
+
+  #inputText:focus {
+    border-left-color: var(--brass-light);
+    background: #f1ecdd;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    margin-bottom: 30px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  button#deduceBtn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 11px 22px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  button#deduceBtn:hover { background: var(--brass); }
+  button#deduceBtn:active { transform: translateY(1px); }
+  button#deduceBtn:disabled { opacity: 0.45; cursor: default; background: var(--ink); }
+
+  .result-block {
+    min-height: 40px;
+  }
+
+  .primary-guess {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  .primary-guess.show { display: block; }
+
+  .primary-guess .word {
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom: 2px solid var(--brass);
+    padding-bottom: 1px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .chip {
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .chip:hover {
+    border-color: var(--brass);
+    background: rgba(138,109,59,0.08);
+  }
+
+  .status {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-style: italic;
+    min-height: 18px;
+    margin-top: 4px;
+  }
+
+  .status.error { color: #8a3b2f; }
+
+  footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--rule);
+    font-size: 11px;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 480px) {
+    .case-file { padding: 32px 24px 28px; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="case-file">
+    <p class="eyebrow">Exhibit — Language Model No. 1</p>
+    <h1>What word comes next?</h1>
+    <p class="subhead">Type a phrase. The engine will deduce the most probable next word.</p>
+
+    <hr class="divider">
+
+    <label class="field-label" for="inputText">Your sentence, so far</label>
+    <textarea id="inputText" placeholder="e.g. sherlock holmes said to the"></textarea>
+
+    <div class="controls">
+      <span class="hint">Press Enter, or click Deduce</span>
+      <button id="deduceBtn">Deduce</button>
+    </div>
+
+    <div class="result-block">
+      <p class="primary-guess" id="primaryGuess">Most likely next word: <span class="word" id="primaryWord"></span></p>
+      <div class="chips" id="chips"></div>
+      <p class="status" id="status"></p>
+    </div>
+
+    <footer>
+      <span>Model: LSTM</span>
+      <span>Trained on Holmesian prose</span>
+    </footer>
+  </div>
+
+<script>
+  const inputText = document.getElementById('inputText');
+  const deduceBtn = document.getElementById('deduceBtn');
+  const primaryGuess = document.getElementById('primaryGuess');
+  const primaryWord = document.getElementById('primaryWord');
+  const chipsEl = document.getElementById('chips');
+  const statusEl = document.getElementById('status');
+
+  async function predict() {
+    const text = inputText.value.trim();
+    statusEl.classList.remove('error');
+
+    if (!text) {
+      statusEl.textContent = 'Enter a phrase first.';
+      return;
+    }
+
+    deduceBtn.disabled = true;
+    statusEl.textContent = 'Consulting the model…';
+    primaryGuess.classList.remove('show');
+    chipsEl.innerHTML = '';
+
+    try {
+      const res = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        throw new Error(data.error || 'Something went wrong.');
+      }
+
+      primaryWord.textContent = data.prediction || '—';
+      primaryGuess.classList.add('show');
+
+      chipsEl.innerHTML = '';
+      (data.top_predictions || []).forEach(word => {
+        if (!word) return;
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.textContent = word;
+        chip.addEventListener('click', () => {
+          const needsSpace = text.length && !text.endsWith(' ');
+          inputText.value = text + (needsSpace ? ' ' : '') + word + ' ';
+          inputText.focus();
+          predict();
+        });
+        chipsEl.appendChild(chip);
+      });
+
+      statusEl.textContent = '';
+    } catch (err) {
+      statusEl.textContent = err.message;
+      statusEl.classList.add('error');
+    } finally {
+      deduceBtn.disabled = false;
+    }
+  }
+
+  deduceBtn.addEventListener('click', predict);
+
+  inputText.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      predict();
+    }
+  });
+</script>
+
+</body>
+</html>
