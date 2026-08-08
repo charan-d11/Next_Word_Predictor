@@ -1,0 +1,51 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Environment / secrets
+.env
+.env.local
+
+# IDE / editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# TensorFlow / Keras training artifacts (uncomment if you don't want to track large trained files)
+# model.h5
+# *.h5
+# token.p
+# *.p
+# *.pkl
+
+# Flask instance folder
+instance/
+
+# Coverage / testing
+.coverage
+htmlcov/
+.pytest_cache/
